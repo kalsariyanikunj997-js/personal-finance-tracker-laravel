@@ -7,7 +7,7 @@
         <p class="brand">PennyWise</p>
         <h1>Create your account</h1>
 
-        <form method="POST" action="#">
+        <form method="POST" action="{{ route('register') }}">
             @csrf
 
             <div class="field">

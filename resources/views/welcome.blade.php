@@ -7,6 +7,6 @@
         <p class="brand">PennyWise</p>
         <h1>Your personal finance tracker</h1>
         <p class="muted">Track income, record expenses and plan monthly budgets.</p>
-        <a class="btn" href="#">Get started</a>
+        <a class="btn" href="{{ route('register') }}">Get started</a>
     </div>
 @endsection

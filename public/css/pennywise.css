@@ -65,3 +65,46 @@ body {
     outline: 3px solid var(--gold);
     outline-offset: 2px;
 }
+.auth-card {
+    max-width: 440px;
+    margin: 0 auto;
+}
+
+.field {
+    margin-bottom: 20px;
+}
+
+.field label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.field input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font: inherit;
+    background: var(--white);
+    color: var(--charcoal);
+}
+
+.field input:focus {
+    outline: 3px solid var(--gold);
+    outline-offset: 1px;
+    border-color: var(--forest);
+}
+
+.error {
+    margin: 6px 0 0;
+    color: #A33A2B;
+    font-size: 0.9rem;
+}
+
+button.btn {
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+}

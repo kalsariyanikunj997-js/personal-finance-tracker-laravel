@@ -1,16 +1,14 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', 'Dashboard')
 
 @section('content')
-    <div class="card">
-        <p class="brand">PennyWise</p>
-        <h1>Welcome, {{ auth()->user()->name }}</h1>
-        <p class="muted">Your dashboard is coming soon.</p>
+    <header class="page-header">
+        <h1>Welcome back, {{ auth()->user()->name }}</h1>
+        <p class="muted">Here is your financial overview.</p>
+    </header>
 
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button class="btn" type="submit">Log out</button>
-        </form>
+    <div class="card">
+        <p class="muted">Summary cards and charts are coming in the dashboard phase.</p>
     </div>
 @endsection

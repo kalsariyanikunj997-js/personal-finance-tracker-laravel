@@ -1,0 +1,67 @@
+:root {
+    --forest: #173B32;
+    --mint: #E1EEE6;
+    --cream: #F7F7F2;
+    --gold: #D0AC77;
+    --charcoal: #202A26;
+    --white: #FFFFFF;
+    --grey: #8A918D;
+    --border: #E7EAE5;
+    --radius: 12px;
+    --font: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font);
+    background: var(--cream);
+    color: var(--charcoal);
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 48px 24px;
+}
+
+.brand {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--forest);
+}
+
+.card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    box-shadow: 0 1px 3px rgba(23, 59, 50, 0.06);
+}
+
+.muted {
+    color: var(--grey);
+}
+
+.btn {
+    display: inline-block;
+    padding: 10px 20px;
+    border-radius: var(--radius);
+    background: var(--forest);
+    color: var(--white);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.btn:hover {
+    background: var(--charcoal);
+}
+
+.btn:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+}

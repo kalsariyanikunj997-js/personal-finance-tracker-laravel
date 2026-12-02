@@ -191,7 +191,8 @@ a {
     margin: 0 0 12px;
     font-size: 0.85rem;
     color: var(--mint);
-    word-break: break-all;
+    overflow-wrap: anywhere;
+    text-transform: lowercase;
 }
 
 .btn-small {

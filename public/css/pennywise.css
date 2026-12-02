@@ -259,3 +259,41 @@ a {
         padding: 20px 16px;
     }
 }
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.stat-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--grey);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(23, 59, 50, 0.06);
+}
+
+.stat-income { border-left-color: var(--forest); }
+.stat-expense { border-left-color: var(--gold); }
+.stat-savings { border-left-color: var(--mint); }
+
+.stat-label {
+    margin: 0 0 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--grey);
+}
+
+.stat-value {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--charcoal);
+}
+
+.stat-note {
+    margin: 6px 0 0;
+    font-size: 0.8rem;
+    color: var(--grey);
+}

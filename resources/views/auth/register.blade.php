@@ -35,5 +35,6 @@
 
             <button class="btn" type="submit">Create account</button>
         </form>
+        <p class="muted">Already have an account? <a href="{{ route('login') }}">Log in</a></p>
     </div>
 @endsection

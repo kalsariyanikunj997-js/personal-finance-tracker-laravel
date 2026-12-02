@@ -17,6 +17,10 @@
                    @if (request()->routeIs('dashboard')) aria-current="page" @endif>
                     Dashboard
                 </a>
+                 <a href="{{ route('transactions.index') }}"
+                   class="{{ request()->routeIs('transactions.index') ? 'active' : '' }}">
+                    Transactions
+                </a>
 
                 @php($addType = request()->query('type', 'expense'))
 

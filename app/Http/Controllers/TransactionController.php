@@ -11,6 +11,17 @@ use Illuminate\View\View;
 
 class TransactionController extends Controller
 {
+        public function index(Request $request): View
+    {
+        $transactions = $request->user()
+            ->transactions()
+            ->with('category')
+            ->orderByDesc('transaction_date')
+            ->orderByDesc('id')
+            ->paginate(10);
+
+        return view('transactions.index', ['transactions' => $transactions]);
+    }
     public function create(Request $request): View
     {
         $type = $request->query('type', Category::TYPE_EXPENSE);

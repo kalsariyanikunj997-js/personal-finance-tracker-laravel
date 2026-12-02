@@ -45,4 +45,25 @@ class User extends Authenticatable
     {
         return $this->hasMany(Budget::class);
     }
+
+        /**
+     * Give this user the default income and expense categories.
+     * Safe to run more than once: existing categories are skipped.
+     */
+    public function createDefaultCategories(): void
+    {
+        foreach (Category::DEFAULT_INCOME as $name) {
+            $this->categories()->firstOrCreate([
+                'name' => $name,
+                'type' => Category::TYPE_INCOME,
+            ]);
+        }
+
+        foreach (Category::DEFAULT_EXPENSE as $name) {
+            $this->categories()->firstOrCreate([
+                'name' => $name,
+                'type' => Category::TYPE_EXPENSE,
+            ]);
+        }
+    }
 }

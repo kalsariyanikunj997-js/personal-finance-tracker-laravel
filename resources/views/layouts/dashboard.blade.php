@@ -17,6 +17,18 @@
                    @if (request()->routeIs('dashboard')) aria-current="page" @endif>
                     Dashboard
                 </a>
+
+                @php($addType = request()->query('type', 'expense'))
+
+                <a href="{{ route('transactions.create', ['type' => 'income']) }}"
+                   class="{{ request()->routeIs('transactions.create') && $addType === 'income' ? 'active' : '' }}">
+                    Add income
+                </a>
+
+                <a href="{{ route('transactions.create', ['type' => 'expense']) }}"
+                   class="{{ request()->routeIs('transactions.create') && $addType === 'expense' ? 'active' : '' }}">
+                    Add expense
+                </a>
             </nav>
 
             <div class="sidebar-user">
@@ -30,6 +42,10 @@
         </aside>
 
         <main class="app-main">
+            @if (session('status'))
+                <div class="alert" role="status">{{ session('status') }}</div>
+            @endif
+
             @yield('content')
         </main>
     </div>

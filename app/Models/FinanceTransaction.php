@@ -18,6 +18,15 @@ class FinanceTransaction extends Model
 {
     public const TYPE_INCOME = 'income';
     public const TYPE_EXPENSE = 'expense';
+        public const PAYMENT_METHODS = [
+        'Cash',
+        'UPI',
+        'Debit Card',
+        'Credit Card',
+        'Bank Transfer',
+        'Wallet',
+        'Other',
+    ];
 
     protected $table = 'transactions';
 

@@ -288,6 +288,16 @@ button.btn {
     padding: 24px;
 }
 
+.category-section {
+    margin-bottom: 24px;
+}
+
+.table-title {
+    margin: 0;
+    padding: 20px 16px 8px;
+    font-size: 1.1rem;
+}
+
 .data-table {
     width: 100%;
     border-collapse: collapse;

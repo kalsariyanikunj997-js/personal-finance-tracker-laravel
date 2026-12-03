@@ -34,6 +34,11 @@
                    class="{{ request()->routeIs('transactions.create') && $addType === 'expense' ? 'active' : '' }}">
                     Add expense
                 </a>
+
+                <a href="{{ route('categories.index') }}"
+                   class="{{ request()->routeIs('categories.*') ? 'active' : '' }}">
+                    Categories
+                </a>
             </nav>
 
             <div class="sidebar-user">

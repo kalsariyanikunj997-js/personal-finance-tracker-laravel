@@ -17,8 +17,9 @@
                    @if (request()->routeIs('dashboard')) aria-current="page" @endif>
                     Dashboard
                 </a>
-                 <a href="{{ route('transactions.index') }}"
-                   class="{{ request()->routeIs('transactions.index') ? 'active' : '' }}">
+
+                <a href="{{ route('transactions.index') }}"
+                   class="{{ request()->routeIs('transactions.index', 'transactions.edit', 'transactions.confirm-delete') ? 'active' : '' }}">
                     Transactions
                 </a>
 

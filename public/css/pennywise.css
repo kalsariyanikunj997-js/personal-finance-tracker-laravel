@@ -486,3 +486,71 @@ button.btn {
         text-align: left;
     }
 }
+.month-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px 20px;
+    margin-bottom: 20px;
+    padding: 20px;
+}
+
+.month-bar .field {
+    margin-bottom: 0;
+}
+
+.budget-total {
+    margin: 0 0 16px;
+}
+
+.budget-card {
+    margin-bottom: 16px;
+    padding: 20px 24px;
+}
+
+.budget-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.budget-head h2 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.progress {
+    height: 12px;
+    margin: 12px 0;
+    background: var(--mint);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    background: var(--forest);
+    border-radius: 999px;
+}
+
+.progress-over {
+    background: #A33A2B;
+}
+
+.budget-figures {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin: 0;
+}
+
+.over-text {
+    color: #A33A2B;
+}
+
+.warn-text {
+    margin: 8px 0 0;
+    color: #6B4A12;
+    font-weight: 600;
+}

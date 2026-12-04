@@ -663,3 +663,24 @@ button.btn {
     display: block;
     font-size: 0.85rem;
 }
+.month-bar > a:not(.btn) {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--forest);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.month-bar > a:not(.btn):hover {
+    background: var(--mint);
+    border-color: var(--forest);
+}
+
+.month-bar > a:not(.btn):focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+}

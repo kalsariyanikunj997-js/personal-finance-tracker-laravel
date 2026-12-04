@@ -43,8 +43,8 @@
             <div class="progress" role="progressbar"
                  aria-valuenow="{{ $row['barWidth'] }}" aria-valuemin="0" aria-valuemax="100"
                  aria-label="{{ $row['budget']->category->name }} budget used">
-                <div class="progress-bar {{ $row['over'] ? 'progress-over' : '' }}"
-                     style="width: {{ $row['barWidth'] }}%"></div>
+                    <div class="progress-bar {{ $row['over'] ? 'progress-over' : '' }}"
+                     @style(['width: ' . $row['barWidth'] . '%'])></div>
             </div>
 
             <p class="budget-figures">

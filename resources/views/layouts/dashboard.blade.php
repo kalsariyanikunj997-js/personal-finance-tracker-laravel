@@ -44,6 +44,13 @@
                    class="{{ request()->routeIs('budgets.*') ? 'active' : '' }}">
                     Budgets
                 </a>
+
+                
+                <a href="{{ route('reports.index') }}"
+                   class="{{ request()->routeIs('reports.*') ? 'active' : '' }}">
+                    Reports
+                </a>
+                
             </nav>
 
             <div class="sidebar-user">

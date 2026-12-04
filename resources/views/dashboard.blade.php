@@ -90,6 +90,33 @@
         @endforelse
     </section>
 
+        <section class="card panel" aria-labelledby="budget-title">
+        <h2 id="budget-title">Budgets &middot; {{ $month->format('F Y') }}</h2>
+
+        @forelse ($budgetRows as $row)
+            <div class="cat-row">
+                <div class="cat-head">
+                    <span>{{ $row['budget']->category->name }}</span>
+                    <span>₹{{ number_format($row['spent'], 2) }} of ₹{{ number_format((float) $row['budget']->amount, 2) }} &middot; {{ $row['percent'] }}%</span>
+                </div>
+                <div class="progress">
+                    <div class="progress-bar {{ $row['over'] ? 'progress-over' : '' }}" @style(['width: ' . $row['barWidth'] . '%'])></div>
+                </div>
+                @if ($row['over'])
+                    <p class="error">Over budget by ₹{{ number_format(abs($row['remaining']), 2) }}</p>
+                @elseif ($row['percent'] >= 80)
+                    <p class="warn-text">Heads up: {{ $row['percent'] }}% used.</p>
+                @endif
+            </div>
+        @empty
+            <p class="muted">No budgets set for this month. <a href="{{ route('budgets.create', ['month' => $month->format('Y-m')]) }}">Add one</a>.</p>
+        @endforelse
+
+        @if ($budgetRows->isNotEmpty())
+            <p><a href="{{ route('budgets.index', ['month' => $month->format('Y-m')]) }}">Manage budgets</a></p>
+        @endif
+    </section>
+    
     <section class="card panel" aria-labelledby="recent-title">
         <h2 id="recent-title">Recent transactions</h2>
 

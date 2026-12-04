@@ -3,13 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Services\BudgetSummary;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, BudgetSummary $summary): View
     {
         $request->validate(['month' => ['nullable', 'date_format:Y-m']]);
 
@@ -95,6 +96,7 @@ class DashboardController extends Controller
             'trend' => $trend,
             'categorySpend' => $categorySpend,
             'recent' => $recent,
+            'budgetRows' => $summary->forMonth($user, $month),
         ]);
     }
 }

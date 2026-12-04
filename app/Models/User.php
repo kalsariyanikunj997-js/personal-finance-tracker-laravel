@@ -11,12 +11,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'currency'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    public const CURRENCIES = ['INR'];
 
     /**
      * Get the attributes that should be cast.
@@ -46,7 +48,7 @@ class User extends Authenticatable
         return $this->hasMany(Budget::class);
     }
 
-        /**
+    /**
      * Give this user the default income and expense categories.
      * Safe to run more than once: existing categories are skipped.
      */

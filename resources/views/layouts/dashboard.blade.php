@@ -51,6 +51,11 @@
                     Reports
                 </a>
                 
+                <a href="{{ route('profile.edit') }}"
+                   class="{{ request()->routeIs('profile.*') ? 'active' : '' }}">
+                    Settings
+                </a>
+
             </nav>
 
             <div class="sidebar-user">

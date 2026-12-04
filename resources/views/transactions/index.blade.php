@@ -59,6 +59,7 @@
         <div class="filter-actions">
             <button class="btn" type="submit">Apply</button>
             <a href="{{ route('transactions.index') }}">Reset</a>
+            <a class="btn" href="{{ route('transactions.export', request()->query()) }}">Export CSV</a>
         </div>
     </form>
 

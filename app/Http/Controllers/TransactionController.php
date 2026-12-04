@@ -5,38 +5,22 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreTransactionRequest;
 use App\Models\Category;
 use App\Models\FinanceTransaction;
+use App\Services\CsvExporter;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TransactionController extends Controller
 {
     public function index(Request $request): View
     {
-        $filters = $request->validate([
-            'q' => ['nullable', 'string', 'max:100'],
-            'type' => ['nullable', Rule::in([Category::TYPE_INCOME, Category::TYPE_EXPENSE])],
-            'category_id' => ['nullable', 'integer'],
-            'from' => ['nullable', 'date'],
-            'to' => ['nullable', 'date', 'after_or_equal:from'],
-            'sort' => ['nullable', Rule::in(['date_desc', 'date_asc', 'amount_desc', 'amount_asc'])],
-        ]);
-
+        $filters = $this->validatedFilters($request);
         $user = $request->user();
 
-        $query = $user->transactions()
-            ->with('category')
-            ->when($filters['q'] ?? null, function ($query, $q) {
-                $query->where(function ($sub) use ($q) {
-                    $sub->where('description', 'like', "%{$q}%")
-                        ->orWhereHas('category', fn ($c) => $c->where('name', 'like', "%{$q}%"));
-                });
-            })
-            ->when($filters['type'] ?? null, fn ($query, $type) => $query->where('type', $type))
-            ->when($filters['category_id'] ?? null, fn ($query, $id) => $query->where('category_id', $id))
-            ->when($filters['from'] ?? null, fn ($query, $from) => $query->whereDate('transaction_date', '>=', $from))
-            ->when($filters['to'] ?? null, fn ($query, $to) => $query->whereDate('transaction_date', '<=', $to));
+        $query = $this->filteredQuery($user->transactions(), $filters)->with('category');
 
         match ($filters['sort'] ?? 'date_desc') {
             'date_asc' => $query->orderBy('transaction_date')->orderBy('id'),
@@ -50,6 +34,15 @@ class TransactionController extends Controller
             'categories' => $user->categories()->orderBy('type')->orderBy('name')->get(),
             'filters' => $filters,
         ]);
+    }
+
+    public function export(Request $request, CsvExporter $exporter): StreamedResponse
+    {
+        $filters = $this->validatedFilters($request);
+
+        $query = $this->filteredQuery($request->user()->transactions(), $filters);
+
+        return $exporter->transactions($query, 'pennywise-transactions-' . now()->format('Y-m-d') . '.csv');
     }
 
     public function create(Request $request): View
@@ -125,5 +118,35 @@ class TransactionController extends Controller
         return redirect()
             ->route('transactions.index')
             ->with('status', 'Transaction deleted.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validatedFilters(Request $request): array
+    {
+        return $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'type' => ['nullable', Rule::in([Category::TYPE_INCOME, Category::TYPE_EXPENSE])],
+            'category_id' => ['nullable', 'integer'],
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+            'sort' => ['nullable', Rule::in(['date_desc', 'date_asc', 'amount_desc', 'amount_asc'])],
+        ]);
+    }
+
+    private function filteredQuery(HasMany $query, array $filters): HasMany
+    {
+        return $query
+            ->when($filters['q'] ?? null, function ($query, $q) {
+                $query->where(function ($sub) use ($q) {
+                    $sub->where('description', 'like', "%{$q}%")
+                        ->orWhereHas('category', fn ($c) => $c->where('name', 'like', "%{$q}%"));
+                });
+            })
+            ->when($filters['type'] ?? null, fn ($query, $type) => $query->where('type', $type))
+            ->when($filters['category_id'] ?? null, fn ($query, $id) => $query->where('category_id', $id))
+            ->when($filters['from'] ?? null, fn ($query, $from) => $query->whereDate('transaction_date', '>=', $from))
+            ->when($filters['to'] ?? null, fn ($query, $to) => $query->whereDate('transaction_date', '<=', $to));
     }
 }

@@ -3,36 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Services\CsvExporter;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
 {
     public function index(Request $request): View
     {
-        $filters = $request->validate([
-            'from' => ['nullable', 'date'],
-            'to' => ['nullable', 'date', 'after_or_equal:from'],
-            'type' => ['nullable', Rule::in([Category::TYPE_INCOME, Category::TYPE_EXPENSE])],
-            'category_id' => ['nullable', 'integer'],
-        ]);
+        [$filters, $from, $to, $base] = $this->prepare($request);
 
         $user = $request->user();
-
-        $from = isset($filters['from'])
-            ? Carbon::parse($filters['from'])->startOfDay()
-            : now()->startOfMonth();
-
-        $to = isset($filters['to'])
-            ? Carbon::parse($filters['to'])->endOfDay()
-            : now()->endOfMonth();
-
-        $base = $user->transactions()
-            ->whereBetween('transaction_date', [$from->toDateString(), $to->toDateString()])
-            ->when($filters['type'] ?? null, fn ($q, $type) => $q->where('type', $type))
-            ->when($filters['category_id'] ?? null, fn ($q, $id) => $q->where('category_id', $id));
 
         $totals = (clone $base)
             ->selectRaw('type, SUM(amount) as total, COUNT(*) as n')
@@ -71,5 +55,42 @@ class ReportController extends Controller
             'highest' => $byCategory->first(),
             'lowest' => $byCategory->count() > 1 ? $byCategory->last() : null,
         ]);
+    }
+
+    public function export(Request $request, CsvExporter $exporter): StreamedResponse
+    {
+        [, $from, $to, $base] = $this->prepare($request);
+
+        $name = 'pennywise-report-' . $from->format('Y-m-d') . '-to-' . $to->format('Y-m-d') . '.csv';
+
+        return $exporter->transactions($base, $name);
+    }
+
+    /**
+     * Validate the filters and build the base query for the chosen period.
+     */
+    private function prepare(Request $request): array
+    {
+        $filters = $request->validate([
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+            'type' => ['nullable', Rule::in([Category::TYPE_INCOME, Category::TYPE_EXPENSE])],
+            'category_id' => ['nullable', 'integer'],
+        ]);
+
+        $from = isset($filters['from'])
+            ? Carbon::parse($filters['from'])->startOfDay()
+            : now()->startOfMonth();
+
+        $to = isset($filters['to'])
+            ? Carbon::parse($filters['to'])->endOfDay()
+            : now()->endOfMonth();
+
+        $base = $request->user()->transactions()
+            ->whereBetween('transaction_date', [$from->toDateString(), $to->toDateString()])
+            ->when($filters['type'] ?? null, fn ($q, $type) => $q->where('type', $type))
+            ->when($filters['category_id'] ?? null, fn ($q, $id) => $q->where('category_id', $id));
+
+        return [$filters, $from, $to, $base];
     }
 }

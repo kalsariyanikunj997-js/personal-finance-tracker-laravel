@@ -44,6 +44,7 @@
         <div class="filter-actions">
             <button class="btn" type="submit">Apply</button>
             <a href="{{ route('reports.index') }}">Reset</a>
+            <a class="btn" href="{{ route('reports.export', ['from' => $from->toDateString(), 'to' => $to->toDateString(), 'type' => $filters['type'] ?? null, 'category_id' => $filters['category_id'] ?? null]) }}">Export CSV</a>
         </div>
     </form>
 

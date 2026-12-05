@@ -5,7 +5,11 @@
 @section('content')
     <div class="card auth-card">
         <p class="brand">PennyWise</p>
-        <h1>Welcome back</h1>
+        <h1>Welcome back</h1>        
+        @if (session('status'))
+            <div class="alert" role="status">{{ session('status') }}</div>
+        @endif
+
 
         <form method="POST" action="{{ route('login') }}">
             @csrf
@@ -21,6 +25,7 @@
                 <input id="password" name="password" type="password" required autocomplete="current-password">
                 @error('password') <p class="error">{{ $message }}</p> @enderror
             </div>
+            <p class="muted"><a href="{{ route('password.request') }}">Forgot your password?</a></p>
 
             <div class="field check">
                 <input id="remember" name="remember" type="checkbox" value="1">

@@ -34,9 +34,17 @@ Built with Laravel 13 and MariaDB (XAMPP), using **no JavaScript at all**. Every
 | Tests | PHPUnit |
 | Tools | VS Code, Composer, XAMPP, Git |
 
+
 ## Screenshots
 
-Screenshots are added in a later step.
+![Home](docs/screenshots/home.png)
+![Register](docs/screenshots/register.png)
+![Dashboard](docs/screenshots/dashboard.png)
+![Transactions](docs/screenshots/transactions.png)
+![Budgets](docs/screenshots/budgets.png)
+![Reports](docs/screenshots/reports.png)
+![Settings](docs/screenshots/settings.png)
+![Mobile dashboard](docs/screenshots/mobile-dashboard.png)
 
 ## Installation (Windows, XAMPP)
 

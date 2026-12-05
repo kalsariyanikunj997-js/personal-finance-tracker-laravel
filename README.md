@@ -1,58 +1,154 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# PennyWise - Personal Finance Tracker
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+PennyWise is a web application for tracking income and expenses, planning monthly budgets and reviewing spending habits through reports and dashboards. It is a manually maintained educational tracker: it does **not** connect to bank accounts or move money.
 
-## About Laravel
+Built with Laravel 13 and MariaDB (XAMPP), using **no JavaScript at all**. Every feature works through normal server requests and page reloads.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Objectives
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Practise Laravel MVC, Eloquent, validation, policies and testing.
+- Build a secure multi-user application where each person sees only their own data.
+- Deliver a polished, responsive interface using only HTML, CSS and Blade.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Features
 
-## Learning Laravel
+- **Accounts:** registration, login, logout, remember me, rate-limited login, forgot and reset password, profile editing, password change
+- **Dashboard:** income, expense, net cash flow and monthly savings; 6-month income vs expense bars; spending by category; budget progress; recent transactions
+- **Transactions:** add, edit and delete income or expenses with search, filters, sorting and pagination; delete asks for confirmation on a separate page
+- **Categories:** default income and expense categories per user, custom categories, rename, safe deletion
+- **Budgets:** monthly budget per expense category, progress bars, over-budget warnings
+- **Reports:** filter by period, type and category; highest and lowest spending category
+- **CSV export** of transactions and reports, with CSV formula-injection protection
+- Indian Rupee formatting (INR)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Technologies
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Layer | Technology |
+|---|---|
+| Language | PHP 8.3+ |
+| Framework | Laravel 13 (MVC) |
+| Database | MariaDB (bundled with XAMPP) |
+| ORM | Eloquent |
+| Templates | Blade |
+| Styling | Custom CSS3 with CSS variables |
+| Tests | PHPUnit |
+| Tools | VS Code, Composer, XAMPP, Git |
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Screenshots
 
-## Agentic Development
+Screenshots are added in a later step.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Installation (Windows, XAMPP)
 
-```bash
-composer require laravel/boost --dev
+1. Install XAMPP and Composer. Make sure PHP 8.3 or newer is available, and enable the `intl` extension in `C:\xampp\php\php.ini` (remove the `;` before `extension=intl`).
+2. Start the **MySQL** module in the XAMPP Control Panel. (It is MariaDB, despite the label.)
+3. Open phpMyAdmin at `http://localhost/phpmyadmin` and create a database named `pennywise` with collation `utf8mb4_unicode_ci`.
+4. Clone the project and install dependencies:
+   ```powershell
+   git clone https://github.com/YOUR-USERNAME/personal-finance-tracker-laravel.git
+   cd personal-finance-tracker-laravel
+   composer install
+   copy .env.example .env
+   php artisan key:generate
+   ```
+5. Check `.env`: the defaults use `DB_CONNECTION=mariadb`, host `127.0.0.1`, port `3306`, database `pennywise`, user `root` and an empty password. Change them if your XAMPP differs.
+6. Create the tables:
+   ```powershell
+   php artisan migrate
+   ```
+7. Run the app:
+   ```powershell
+   php artisan serve
+   ```
+   Open `http://127.0.0.1:8000` and register an account. Default categories are created automatically.
 
-php artisan boost:install
+Password reset emails are written to `storage/logs/laravel.log` (`MAIL_MAILER=log`), so no mail server is needed.
+
+## Database structure
+
+```mermaid
+erDiagram
+    USERS ||--o{ CATEGORIES : owns
+    USERS ||--o{ TRANSACTIONS : records
+    USERS ||--o{ BUDGETS : plans
+    CATEGORIES ||--o{ TRANSACTIONS : classifies
+    CATEGORIES ||--o{ BUDGETS : limits
+
+    USERS {
+        bigint id PK
+        string name
+        string email UK
+        string password
+        string currency
+    }
+    CATEGORIES {
+        bigint id PK
+        bigint user_id FK
+        string name
+        string type
+    }
+    TRANSACTIONS {
+        bigint id PK
+        bigint user_id FK
+        bigint category_id FK
+        string type
+        decimal amount
+        date transaction_date
+        string payment_method
+        string description
+    }
+    BUDGETS {
+        bigint id PK
+        bigint user_id FK
+        bigint category_id FK
+        date budget_month
+        decimal amount
+    }
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+- Money is stored as `DECIMAL(12,2)`, never floating point.
+- Unique keys: category name per user and type; one budget per user, category and month.
+- A category in use cannot be deleted (foreign key `RESTRICT` plus an application check).
+- Totals are always calculated from transactions, never stored.
 
-## Contributing
+## Project structure
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Path | Purpose |
+|---|---|
+| `app/Models` | User, Category, FinanceTransaction, Budget |
+| `app/Http/Controllers` | Auth, Dashboard, Transaction, Category, Budget, Report, Profile |
+| `app/Http/Requests` | Form Request validation classes |
+| `app/Policies` | Ownership rules for transactions, categories and budgets |
+| `app/Services` | `BudgetSummary` and `CsvExporter` |
+| `database/migrations` | Table definitions |
+| `resources/views` | Blade layouts, components and pages |
+| `public/css/pennywise.css` | The single stylesheet |
+| `tests/Feature` | Automated tests |
 
-## Code of Conduct
+## Security features
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- Passwords hashed; login rate limiting; sessions regenerated on login and invalidated on logout
+- CSRF token on every form; Blade escapes all output
+- Every query is scoped to the logged-in user, and policies return 403 for other users' records
+- Category and budget ownership and type are validated on the server
+- Reset links are single-use and the reset form never reveals which emails exist
+- CSV export neutralises cells starting with `=`, `+`, `-` or `@`
+- Set `APP_DEBUG=false` and use a database password before any public deployment
 
-## Security Vulnerabilities
+## Testing
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```powershell
+php artisan test
+```
+The suite (39 tests) uses an in-memory SQLite database, so it never touches your real data. It covers authentication, transactions, categories, budgets, ownership, CSV export, profile and password reset. The dashboard's 6-month chart uses a MariaDB function and is verified manually.
 
-## License
+## Future improvements
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- Multi-currency support
+- Recurring transactions
+- Email verification
+- Opening balances and account management
+
+## Author
+
+Add your name here.

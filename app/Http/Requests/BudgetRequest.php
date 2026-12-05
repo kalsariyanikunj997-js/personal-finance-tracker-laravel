@@ -40,10 +40,23 @@ class BudgetRequest extends FormRequest
                     $query->where('user_id', $this->user()->id)
                         ->where('type', Category::TYPE_EXPENSE);
                 }),
-                Rule::unique('budgets', 'category_id')
-                    ->where('user_id', $this->user()->id)
-                    ->where('budget_month', $this->input('budget_month'))
-                    ->ignore($budget?->id),
+                function (string $attribute, mixed $value, \Closure $fail) use ($budget) {
+                    $month = $this->input('budget_month');
+
+                    if (! is_string($month) || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $month)) {
+                        return;
+                    }
+
+                    $exists = $this->user()->budgets()
+                        ->where('category_id', $value)
+                        ->whereDate('budget_month', $month)
+                        ->when($budget, fn ($q) => $q->where('id', '!=', $budget->id))
+                        ->exists();
+
+                    if ($exists) {
+                        $fail('You already have a budget for this category in that month.');
+                    }
+                },
             ],
             'budget_month' => ['required', 'date_format:Y-m-d'],
             'amount' => ['required', 'numeric', 'gt:0', 'decimal:0,2', 'max:9999999999.99'],
@@ -57,7 +70,6 @@ class BudgetRequest extends FormRequest
     {
         return [
             'category_id.exists' => 'Please choose one of your expense categories.',
-            'category_id.unique' => 'You already have a budget for this category in that month.',
             'budget_month.required' => 'Please choose a month.',
             'budget_month.date_format' => 'Please choose a valid month.',
             'amount.gt' => 'The budget must be greater than zero.',
